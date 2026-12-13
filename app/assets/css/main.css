@@ -46,42 +46,29 @@ body {
 }
 
 @layer components {
-  /* Broad patches of light and shade that wander slowly behind the game */
-  .drift {
+  /* Layered waves that roll slowly behind the game */
+  .waves {
     position: fixed;
     inset: 0;
     z-index: -1;
     overflow: hidden;
   }
-  .drift span {
+  .waves svg {
     position: absolute;
-    width: 120vmax;
-    height: 120vmax;
-    animation: drift 34s ease-in-out infinite alternate;
+    top: 0;
+    left: 0;
+    /* Two waves, each at least as wide as the screen */
+    width: max(200vw, 96rem);
+    max-width: none;
+    height: 100%;
+    animation: roll linear infinite;
   }
-  .drift span:nth-child(1) {
-    top: -65vmax;
-    left: -50vmax;
-    background: radial-gradient(closest-side, #bdccc5, transparent);
-    --to: 55vmax, 30vmax;
+  .waves svg:nth-child(even) {
+    animation-direction: reverse;
   }
-  .drift span:nth-child(2) {
-    right: -60vmax;
-    bottom: -70vmax;
-    background: radial-gradient(closest-side, #8facad, transparent);
-    --to: -50vmax, -35vmax;
-    animation-duration: 43s;
-  }
-  .drift span:nth-child(3) {
-    bottom: -80vmax;
-    left: -60vmax;
-    background: radial-gradient(closest-side, #a9c3cb, transparent);
-    --to: 40vmax, -45vmax;
-    animation-duration: 52s;
-  }
-  @keyframes drift {
+  @keyframes roll {
     to {
-      transform: translate(var(--to));
+      transform: translateX(-50%);
     }
   }
 
@@ -247,7 +234,7 @@ body {
     animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
   }
-  .drift span {
+  .waves svg {
     animation: none !important;
   }
 }
