@@ -4,16 +4,17 @@ const pick = <T>(options: readonly T[]) =>
   options[Math.floor(Math.random() * options.length)]!;
 
 /**
- * Tiles in the ring, words to find, and how many of the most common words the
- * answers are drawn from
+ * Tiles in the ring, words to find, how many of the most common words the
+ * answers are drawn from, and how many of those common words may be left over
+ * as bonus words. Too many leftovers and players keep missing the answers.
  */
 const SETTINGS: Record<
   Difficulty,
-  { tiles: number[]; words: number[]; vocabulary: number }
+  { tiles: number[]; words: number[]; vocabulary: number; leftovers: number }
 > = {
-  easy: { tiles: [4, 5], words: [3, 4], vocabulary: 2000 },
-  medium: { tiles: [5, 6], words: [5, 6], vocabulary: 3000 },
-  hard: { tiles: [6, 7], words: [7, 8, 9], vocabulary: 4500 },
+  easy: { tiles: [4, 5], words: [3, 4], vocabulary: 2000, leftovers: 2 },
+  medium: { tiles: [5, 6], words: [5, 6], vocabulary: 3000, leftovers: 4 },
+  hard: { tiles: [6, 7], words: [7, 8, 9], vocabulary: 4500, leftovers: 8 },
 };
 
 const shuffle = <T>(items: readonly T[]) => {
@@ -57,11 +58,11 @@ export const generatePuzzle = (
   const tiles = pick(settings.tiles);
   const count = pick(settings.words);
   const avoid = new Set(seen);
-  const pool = commonWords
-    .slice(0, settings.vocabulary)
-    .filter((word) => !avoid.has(word));
+  const common = commonWords.slice(0, settings.vocabulary);
+  const pool = common.filter((word) => !avoid.has(word));
   const bases = shuffle(pool.filter((word) => word.length === tiles));
 
+  let best: { base: string; words: string[]; leftovers: number } | undefined;
   // Not every base word has enough others inside it; most do
   for (const base of bases) {
     const letters = new Set(base);
@@ -71,6 +72,18 @@ export const generatePuzzle = (
     const words = chooseWords(base, candidates, count);
     if (!words) continue;
 
+    // Counts recently seen words too: they can't be answers, but players
+    // will still try them
+    const leftovers =
+      common.filter((word) => spellable(word, letters)).length - words.length;
+    if (!best || leftovers < best.leftovers) best = { base, words, leftovers };
+    if (leftovers <= settings.leftovers) break;
+  }
+
+  // Within the limit, or the closest to it
+  if (best) {
+    const { base, words } = best;
+    const letters = new Set(base);
     return {
       letters: shuffle([...base]).join(""),
       words: shuffle(words).sort((a, b) => a.length - b.length),

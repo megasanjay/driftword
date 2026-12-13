@@ -79,5 +79,19 @@ onMounted(newGame);
         </button>
       </section>
     </div>
+    <!-- Fades in late, so a quick load doesn't flash it -->
+    <div
+      v-else
+      role="status"
+      class="grid flex-1 animate-appear place-items-center [animation-delay:200ms]"
+    >
+      <div class="flex flex-col items-center gap-3 text-center text-soft">
+        <UIcon
+          name="i-lucide-loader-circle"
+          class="size-8 animate-spin motion-reduce:animate-none"
+        />
+        <p>Please wait while we create your puzzle…</p>
+      </div>
+    </div>
   </main>
 </template>

@@ -42,7 +42,7 @@ const submit = (attempt: string) => {
     say(shown, "good");
   } else if (result === "bonus") {
     sounds.bonus();
-    say(`${shown} is a bonus word`, "good");
+    say(`${shown} is a bonus word, not one of the rows`, "good");
   } else if (result === "repeat") {
     pulsing.value = attempt;
     say(`Already found ${shown}`, "miss");

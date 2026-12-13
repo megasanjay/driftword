@@ -33,7 +33,7 @@ The game is endless. The browser asks for an easy puzzle, then a medium one, the
 
 The browser also sends the last 600 answers it has had as `seen`, and the server leaves those words out. That keeps a word from coming back for about 75 games.
 
-Answers come from the most common words in film and TV subtitles, so they stay familiar; bonus words can be any word in a much larger list. The number of tiles and words for each difficulty is set in `SETTINGS` in `server/utils/generator.ts`. To ban a word as an answer, add it to `NOT_ANSWERS` in `server/utils/words.ts`.
+Answers come from the most common words in film and TV subtitles, so they stay familiar; bonus words can be any word in a much larger list. Letter sets that leave too many common words over as bonus words are skipped. The number of tiles, words and leftovers for each difficulty is set in `SETTINGS` in `server/utils/generator.ts`. To ban a word as an answer, add it to `NOT_ANSWERS` in `server/utils/words.ts`.
 
 ## Project layout
 
