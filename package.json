@@ -1,0 +1,35 @@
+{
+  "name": "driftword",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev --port 3000",
+    "build": "nuxt build",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "typecheck": "nuxt typecheck",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check"
+  },
+  "dependencies": {
+    "@iconify-json/lucide": "1.2.164",
+    "@nuxt/ui": "4.13.1",
+    "@vueuse/core": "15.1.0",
+    "an-array-of-english-words": "2.0.0",
+    "nuxt": "4.7.1",
+    "obscenity": "0.4.6",
+    "subtlex-word-frequencies": "2.0.0",
+    "tailwindcss": "4.3.5"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
+    "typescript": "6.0.3",
+    "vue-tsc": "3.3.14"
+  }
+}

@@ -1,0 +1,253 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+@theme {
+  --font-sans: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+
+  --color-mist: #afc0bc;
+  --color-tile: #f3f5f1;
+  --color-blank: rgb(27 46 50 / 0.17);
+  --color-ink: #1b2e32;
+  --color-soft: #2a3f44;
+  --color-tide: #1d4c53;
+
+  --animate-appear: appear 0.25s ease-out both;
+  --animate-nudge: nudge 0.3s ease-in-out;
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes nudge {
+    25% {
+      transform: translateX(-4px);
+    }
+    75% {
+      transform: translateX(4px);
+    }
+  }
+}
+
+html {
+  background: var(--color-mist);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: transparent;
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-tide);
+  outline-offset: 3px;
+}
+
+@layer components {
+  /* Broad patches of light and shade that wander slowly behind the game */
+  .drift {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+  }
+  .drift span {
+    position: absolute;
+    width: 120vmax;
+    height: 120vmax;
+    animation: drift 34s ease-in-out infinite alternate;
+  }
+  .drift span:nth-child(1) {
+    top: -65vmax;
+    left: -50vmax;
+    background: radial-gradient(closest-side, #cbd9d2, transparent);
+    --to: 55vmax, 30vmax;
+  }
+  .drift span:nth-child(2) {
+    right: -60vmax;
+    bottom: -70vmax;
+    background: radial-gradient(closest-side, #8facad, transparent);
+    --to: -50vmax, -35vmax;
+    animation-duration: 43s;
+  }
+  .drift span:nth-child(3) {
+    bottom: -80vmax;
+    left: -60vmax;
+    background: radial-gradient(closest-side, #a9c3cb, transparent);
+    --to: 40vmax, -45vmax;
+    animation-duration: 52s;
+  }
+  @keyframes drift {
+    to {
+      transform: translate(var(--to));
+    }
+  }
+
+  .help {
+    width: min(24rem, 100vw - 2rem);
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    border-radius: 1rem;
+    background: var(--color-tile);
+    color: var(--color-ink);
+  }
+  .help::backdrop {
+    background: rgb(27 46 50 / 0.4);
+  }
+
+  /* Insets keep clear of notches and the home indicator */
+  .page {
+    padding: max(0.75rem, env(safe-area-inset-top))
+      max(1rem, env(safe-area-inset-right))
+      max(1rem, env(safe-area-inset-bottom))
+      max(1rem, env(safe-area-inset-left));
+  }
+
+  /* Words above the tiles, or beside them when the screen is wide */
+  .game-layout {
+    --ring: min(74vw, 34dvh, 20rem);
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 0.75rem;
+    padding-top: 0.5rem;
+  }
+  @media (orientation: landscape) {
+    .game-layout {
+      --ring: min(40vw, 100dvh - 9.5rem, 20rem);
+      grid-template-rows: minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 2rem;
+      width: 100%;
+      max-width: 60rem;
+      margin-inline: auto;
+    }
+  }
+
+  /* As tall as the message and ring, so the words stay put when a game ends */
+  .game-controls {
+    min-height: calc(var(--ring) + 3.75rem);
+  }
+
+  .cell {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: calc(var(--cell) * 0.92);
+    height: calc(var(--cell) * 0.92);
+    margin: calc(var(--cell) * 0.04);
+    border-radius: 16%;
+    background: var(--color-blank);
+    font-size: calc(var(--cell) * 0.54);
+    font-weight: 700;
+    line-height: 1;
+    text-transform: uppercase;
+    transition: background-color 0.25s;
+  }
+  .cell.is-shown {
+    background: var(--color-tile);
+  }
+
+  .ring-area {
+    width: var(--ring);
+    touch-action: none;
+  }
+  .ring-tile {
+    display: grid;
+    place-items: center;
+    border-radius: 16%;
+    background: var(--color-tile);
+    cursor: pointer;
+    font-size: calc(var(--ring) * 0.115);
+    font-weight: 700;
+    line-height: 1;
+    text-transform: uppercase;
+    transition:
+      left 0.4s ease,
+      top 0.4s ease,
+      background-color 0.12s,
+      color 0.12s;
+  }
+  .ring-tile.is-picked {
+    background: var(--color-tide);
+    color: #fff;
+  }
+  .tile-count {
+    position: absolute;
+    right: 9%;
+    bottom: 9%;
+    color: var(--color-soft);
+    font-size: max(0.75rem, 0.36em);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .is-picked .tile-count {
+    color: inherit;
+  }
+
+  /* A spent tile fades out, and the rest close up */
+  .spent-leave-active {
+    transition: opacity 0.4s;
+    pointer-events: none;
+  }
+  .spent-leave-to {
+    opacity: 0;
+  }
+
+  .btn-main,
+  .btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    cursor: pointer;
+    transition:
+      background-color 0.15s,
+      color 0.15s,
+      scale 0.15s;
+  }
+  :is(.btn-main, .btn-icon):active {
+    scale: 0.94;
+  }
+  .btn-main {
+    gap: 0.5rem;
+    min-width: 11rem;
+    min-height: 3.5rem;
+    background: var(--color-tide);
+    padding-inline: 2rem;
+    color: var(--color-tile);
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+  .btn-main:hover {
+    background: #163d43;
+  }
+  .btn-icon {
+    width: 2.75rem;
+    height: 2.75rem;
+    background: rgb(243 245 241 / 0.45);
+    color: var(--color-ink);
+  }
+  .btn-icon:hover {
+    background: rgb(243 245 241 / 0.8);
+  }
+  /* The middle of the ring, once there is a word to enter */
+  .btn-icon.is-ready {
+    background: var(--color-tide);
+    color: var(--color-tile);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+  }
+  .drift span {
+    animation: none !important;
+  }
+}
