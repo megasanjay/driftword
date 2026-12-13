@@ -62,7 +62,7 @@ body {
   .drift span:nth-child(1) {
     top: -65vmax;
     left: -50vmax;
-    background: radial-gradient(closest-side, #cbd9d2, transparent);
+    background: radial-gradient(closest-side, #bdccc5, transparent);
     --to: 55vmax, 30vmax;
   }
   .drift span:nth-child(2) {

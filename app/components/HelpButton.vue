@@ -24,7 +24,15 @@ const onClick = (event: MouseEvent) => {
     @click="onClick"
   >
     <div class="p-6">
-      <h2 id="help-title" class="text-xl font-bold">How to play</h2>
+      <!-- Takes the focus, so a long text opens at the top -->
+      <h2
+        id="help-title"
+        tabindex="-1"
+        autofocus
+        class="text-xl font-bold outline-none!"
+      >
+        How to play
+      </h2>
       <ul class="mt-4 space-y-3 leading-snug">
         <li>Find the word that fits each row. Any order is fine.</li>
         <li>Swipe across the letters, tap them, or type.</li>
