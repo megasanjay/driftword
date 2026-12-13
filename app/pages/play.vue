@@ -1,7 +1,8 @@
 <script setup lang="ts">
 const muted = useMuted();
 const { seen, addSeen } = useSeenWords();
-useHead({ title: "Driftword" });
+useHead({ title: "Play Driftword" });
+useCanonical("/play");
 
 const puzzle = shallowRef<Puzzle>();
 const failed = ref(false);

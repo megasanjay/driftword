@@ -1,5 +1,5 @@
 <script setup lang="ts">
-useHead({ title: "Driftword" });
+useCanonical("/");
 </script>
 
 <template>
@@ -14,5 +14,13 @@ useHead({ title: "Driftword" });
       <UIcon name="i-lucide-play" class="size-5" />
       Play
     </NuxtLink>
+
+    <section
+      class="mt-14 w-full max-w-96 rounded-2xl bg-tile p-6 text-left"
+      aria-labelledby="how-to-play"
+    >
+      <h2 id="how-to-play" class="text-xl font-bold">How to play</h2>
+      <HowToPlay class="mt-4" />
+    </section>
   </main>
 </template>

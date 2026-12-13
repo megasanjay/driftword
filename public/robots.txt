@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://driftword.sanjaysoundarajan.dev/sitemap.xml
