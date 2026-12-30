@@ -14,6 +14,9 @@ const { width, height } = useElementSize(area);
 const COLUMN_GAP = 0.7;
 const ROW_GAP = 0.18;
 const MAX_CELL = 52;
+/** How far each row has drifted sideways, in squares */
+const DRIFT = [-0.2, 0.2, -0.05, 0.2, -0.15];
+const DRIFT_SPACE = 0.4;
 
 /** Split the words into as many columns as gives the largest squares */
 const layout = computed(() => {
@@ -25,7 +28,8 @@ const layout = computed(() => {
     // Words run shortest to longest, so the last is the widest
     const across =
       columns.reduce((sum, column) => sum + column.at(-1)!.word.length, 0) +
-      (columns.length - 1) * COLUMN_GAP;
+      (columns.length - 1) * COLUMN_GAP +
+      columns.length * DRIFT_SPACE;
     const down = perColumn + (perColumn - 1) * ROW_GAP;
     return {
       columns,
@@ -49,20 +53,23 @@ const describe = (slots: Slot[]) =>
       class="flex items-start"
       :style="{
         '--cell': `${layout.cell}px`,
-        gap: `calc(var(--cell) * ${COLUMN_GAP})`,
+        gap: `calc(var(--cell) * ${COLUMN_GAP + DRIFT_SPACE})`,
       }"
     >
       <ul
         v-for="(column, c) in layout.columns"
         :key="c"
-        class="flex flex-col"
+        class="flex flex-col items-center"
         :style="{ gap: `calc(var(--cell) * ${ROW_GAP})` }"
       >
         <li
-          v-for="{ word, slots } in column"
+          v-for="({ word, slots }, r) in column"
           :key="word"
           class="flex"
           :class="{ 'animate-nudge': pulsing === word }"
+          :style="{
+            translate: `calc(var(--cell) * ${DRIFT[(r + c * 2) % DRIFT.length]})`,
+          }"
         >
           <span class="sr-only">{{ describe(slots) }}</span>
           <span

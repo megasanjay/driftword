@@ -67,6 +67,8 @@ const useHint = () => {
   word.value = "";
   hint();
 };
+// The hint button is in the bar at the bottom of the page
+defineExpose({ useHint, complete });
 
 watch(complete, (done) => {
   if (done) sounds.done();
@@ -130,7 +132,7 @@ useEventListener(window, "keydown", (event) => {
           </p>
         </div>
 
-        <!-- The ring leaves its corners free for the bonus count and hints -->
+        <!-- The ring leaves its corners free for the bonus count -->
         <div class="relative flex w-full max-w-120 justify-center">
           <LetterRing
             v-model="word"
@@ -146,14 +148,6 @@ useEventListener(window, "keydown", (event) => {
           >
             +{{ bonus.length }} bonus
           </p>
-          <button
-            type="button"
-            class="btn-icon absolute right-0 bottom-0"
-            aria-label="Hint: show a letter"
-            @click="useHint"
-          >
-            <UIcon name="i-lucide-lightbulb" class="size-5" />
-          </button>
         </div>
       </template>
     </div>

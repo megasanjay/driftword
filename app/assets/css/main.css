@@ -76,7 +76,7 @@ body {
     width: min(24rem, 100vw - 2rem);
     max-height: calc(100dvh - 2rem);
     margin: auto;
-    border-radius: 1rem;
+    border-radius: 2rem;
     background: var(--color-tile);
     color: var(--color-ink);
   }
@@ -92,7 +92,7 @@ body {
       max(1rem, env(safe-area-inset-left));
   }
 
-  /* Words above the tiles, or beside them when the screen is wide */
+  /* Words above the pool, or to the right of it when the screen is wide */
   .game-layout {
     --ring: min(74vw, 34dvh, 20rem);
     display: grid;
@@ -102,13 +102,16 @@ body {
   }
   @media (orientation: landscape) {
     .game-layout {
-      --ring: min(40vw, 100dvh - 9.5rem, 20rem);
+      --ring: min(38vw, 100dvh - 11rem, 24rem);
       grid-template-rows: minmax(0, 1fr);
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 2rem;
       width: 100%;
-      max-width: 60rem;
+      max-width: 68rem;
       margin-inline: auto;
+    }
+    .game-controls {
+      order: -1;
     }
   }
 
@@ -124,9 +127,9 @@ body {
     width: calc(var(--cell) * 0.92);
     height: calc(var(--cell) * 0.92);
     margin: calc(var(--cell) * 0.04);
-    border-radius: 16%;
+    border-radius: 50%;
     background: var(--color-blank);
-    font-size: calc(var(--cell) * 0.54);
+    font-size: calc(var(--cell) * 0.5);
     font-weight: 700;
     line-height: 1;
     text-transform: uppercase;
@@ -140,11 +143,43 @@ body {
     width: var(--ring);
     touch-action: none;
   }
+  /* Pebbles: round, but no two next to each other quite the same */
+  .ring-tile,
+  .pebble {
+    border-radius: 48% 52% 55% 45% / 52% 47% 53% 48%;
+    background: var(--color-tile);
+    box-shadow:
+      inset 0 -0.2em 0.3em rgb(27 46 50 / 0.1),
+      0 0.12em 0.3em rgb(27 46 50 / 0.18);
+  }
+  :is(.ring-tile, .pebble):nth-child(3n + 2) {
+    border-radius: 54% 46% 48% 52% / 47% 53% 48% 52%;
+  }
+  :is(.ring-tile, .pebble):nth-child(3n) {
+    border-radius: 46% 54% 50% 50% / 54% 50% 50% 46%;
+  }
+  /* The tide pool the letters float in */
+  .ring-area::before,
+  .ring-area::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .ring-area::before {
+    inset: -5%;
+    background: rgb(243 245 241 / 0.22);
+  }
+  .ring-area::after {
+    inset: 14%;
+    z-index: -1;
+    background: rgb(243 245 241 / 0.2);
+  }
   .ring-tile {
     display: grid;
     place-items: center;
-    border-radius: 16%;
-    background: var(--color-tile);
+    /* The number sits under the letter */
+    padding-bottom: 0.4em;
     cursor: pointer;
     font-size: calc(var(--ring) * 0.115);
     font-weight: 700;
@@ -162,8 +197,9 @@ body {
   }
   .tile-count {
     position: absolute;
-    right: 9%;
-    bottom: 9%;
+    inset-inline: 0;
+    bottom: 11%;
+    text-align: center;
     color: var(--color-soft);
     font-size: max(0.75rem, 0.36em);
     font-weight: 500;
@@ -171,6 +207,106 @@ body {
   }
   .is-picked .tile-count {
     color: inherit;
+  }
+
+  /* The name on the home page, afloat */
+  .float-title {
+    display: grid;
+    gap: 0.35em;
+    font-size: min(8.6vw, 10dvh, 5rem);
+    font-weight: 700;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .float-title > span {
+    display: flex;
+    gap: 0.12em;
+  }
+  /* The second half has drifted off to the right */
+  .float-title > span + span {
+    margin-left: 2.4em;
+  }
+  .pebble {
+    display: grid;
+    place-items: center;
+    width: 1.75em;
+    height: 1.75em;
+    animation: bob 5s ease-in-out infinite alternate;
+    animation-delay: calc(var(--i) * -0.9s);
+  }
+  .pebble.is-dark {
+    background: var(--color-tide);
+    color: #fff;
+  }
+  .play-pebble {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 0.25rem;
+    width: 8rem;
+    height: 8rem;
+    border-radius: 54% 46% 48% 52% / 47% 53% 48% 52%;
+    background: var(--color-tide);
+    box-shadow: 0 0.5rem 1.25rem rgb(27 46 50 / 0.25);
+    color: var(--color-tile);
+    font-size: 1.375rem;
+    font-weight: 600;
+    transition:
+      background-color 0.15s,
+      scale 0.15s;
+  }
+  .play-pebble:hover {
+    background: #163d43;
+  }
+  .play-pebble:active {
+    scale: 0.94;
+  }
+
+  /* Dry land under the water, with the instructions on it */
+  .shore {
+    position: relative;
+    margin-top: 5rem;
+    background: var(--color-tile);
+  }
+  .shore-edge {
+    position: absolute;
+    bottom: calc(100% - 1px);
+    left: 0;
+    width: 100%;
+    height: 5rem;
+    fill: var(--color-tile);
+  }
+  @keyframes bob {
+    from {
+      transform: translateY(-0.3em) rotate(-3deg);
+    }
+    to {
+      transform: translateY(0.3em) rotate(3deg);
+    }
+  }
+
+  /* All the controls, in one bar at the bottom */
+  .dock {
+    display: flex;
+    flex: none;
+    align-items: center;
+    align-self: center;
+    gap: 0.25rem;
+    margin-top: 1rem;
+    border-radius: 999px;
+    background: var(--color-tile);
+    padding: 0.25rem;
+    box-shadow: 0 0.25rem 1rem rgb(27 46 50 / 0.15);
+  }
+  .dock .btn-icon {
+    background: transparent;
+  }
+  .dock .btn-icon:hover {
+    background: var(--color-blank);
+  }
+  .dock .btn-icon:disabled {
+    cursor: default;
+    opacity: 0.35;
   }
 
   /* A spent tile fades out, and the rest close up */
@@ -234,7 +370,8 @@ body {
     animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
   }
-  .waves svg {
+  .waves svg,
+  .pebble {
     animation: none !important;
   }
 }

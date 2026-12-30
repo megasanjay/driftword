@@ -5,6 +5,7 @@ useHead({ title: "Play Driftword" });
 useCanonical("/play");
 
 const puzzle = shallowRef<Puzzle>();
+const game = useTemplateRef("game");
 const failed = ref(false);
 const loading = ref(false);
 /** Changes with every puzzle, so each one starts with a fresh component */
@@ -21,12 +22,12 @@ const newGame = async () => {
   loading.value = true;
   failed.value = false;
   try {
-    const game = await $fetch<Puzzle>("/api/game", {
+    const next = await $fetch<Puzzle>("/api/game", {
       method: "POST",
       body: { difficulty: difficulty.value, seen: seen.value },
     });
-    addSeen(game.words);
-    puzzle.value = game;
+    addSeen(next.words);
+    puzzle.value = next;
     gameId.value++;
   } catch {
     puzzle.value = undefined;
@@ -48,28 +49,13 @@ onMounted(newGame);
 <template>
   <!-- Clicks leave focus alone, so typing keeps going to the game -->
   <main class="page flex h-dvh flex-col overflow-hidden" @mousedown.prevent>
-    <header class="grid grid-cols-[1fr_auto_1fr] items-center">
-      <NuxtLink to="/" class="btn-icon" aria-label="Home">
-        <UIcon name="i-lucide-arrow-left" class="size-5" />
-      </NuxtLink>
-      <h1 class="text-sm font-medium text-soft capitalize">{{ difficulty }}</h1>
-      <div class="flex justify-end gap-2">
-        <HelpButton />
-        <button
-          type="button"
-          class="btn-icon"
-          :aria-label="muted ? 'Turn sound on' : 'Turn sound off'"
-          @click="muted = !muted"
-        >
-          <UIcon
-            :name="muted ? 'i-lucide-volume-x' : 'i-lucide-volume-2'"
-            class="size-5"
-          />
-        </button>
-      </div>
-    </header>
-
-    <WordGame v-if="puzzle" :key="gameId" :puzzle="puzzle" @next="nextGame" />
+    <WordGame
+      v-if="puzzle"
+      ref="game"
+      :key="gameId"
+      :puzzle="puzzle"
+      @next="nextGame"
+    />
     <div v-else-if="failed" class="grid flex-1 place-items-center">
       <section class="max-w-80 text-center">
         <h2 class="text-2xl font-bold">The game didn't load</h2>
@@ -92,6 +78,36 @@ onMounted(newGame);
         />
         <p>Please wait while we create your puzzle…</p>
       </div>
+    </div>
+
+    <div class="dock">
+      <NuxtLink to="/" class="btn-icon" aria-label="Home">
+        <UIcon name="i-lucide-house" class="size-5" />
+      </NuxtLink>
+      <HelpButton />
+      <h1 class="min-w-20 text-center font-semibold capitalize">
+        {{ difficulty }}
+      </h1>
+      <button
+        type="button"
+        class="btn-icon"
+        :aria-label="muted ? 'Turn sound on' : 'Turn sound off'"
+        @click="muted = !muted"
+      >
+        <UIcon
+          :name="muted ? 'i-lucide-volume-x' : 'i-lucide-volume-2'"
+          class="size-5"
+        />
+      </button>
+      <button
+        type="button"
+        class="btn-icon"
+        aria-label="Hint: show a letter"
+        :disabled="!game || game.complete"
+        @click="game?.useHint()"
+      >
+        <UIcon name="i-lucide-lightbulb" class="size-5" />
+      </button>
     </div>
   </main>
 </template>

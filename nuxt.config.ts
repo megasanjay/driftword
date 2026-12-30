@@ -40,7 +40,7 @@ export default defineNuxtConfig({
         { property: "og:image:height", content: "630" },
         {
           property: "og:image:alt",
-          content: "Driftword spelled in letter tiles over soft waves",
+          content: "Driftword spelled in pebbles over soft waves",
         },
         { name: "twitter:card", content: "summary_large_image" },
         { name: "theme-color", content: "#afc0bc" },
